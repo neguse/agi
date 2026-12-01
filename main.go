@@ -46,11 +46,14 @@ func up(home string) error {
 	}
 	for _, i := range picked {
 		s := ss[i]
-		space := cmp.Or(spaceOf(s.cwd, ts), newSpace())
-		addr, err := openShell(s.cwd, space)
+		space, tab := cmp.Or(spaceOf(s.cwd, ts), newID("sp")), newID("tb")
+		addr, err := openShell(s.cwd, space, tab)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "skip (%v): %s\n", err, rows[i])
 			continue
+		}
+		if err := showInHerdr(space, tab, addr); err != nil {
+			fmt.Fprintf(os.Stderr, "not shown in herdr (%v): %s\n", err, rows[i])
 		}
 		// 同じ場所の会話を続けて開くとき、新しく作った space にまとめる
 		ts = append(ts, terminal{Address: addr, State: "live", CWD: s.cwd, Labels: map[string]string{"herdr.space": space}, CreatedMS: time.Now().UnixMilli()})
@@ -207,9 +210,9 @@ func claudeForeground(ts []terminal) map[string]int {
 // openShell は、dir で始まるシェルの hc 端末を作り、その address を返す。
 // claude を終えてもシェルに残り、再起動のあともシェルとして戻る（--keep）。
 // agi を流した端末が閉じても巻き添えで終わらない（--no-parent）。
-// herdr.space を付けると、herdr がその space に新しいタブとして出す。herdr の知らない id なら、その id で space を作る。
-func openShell(dir, space string) (string, error) {
-	args := []string{"run", "--bg", "--keep", "--no-parent", "--cwd", dir, "--json", "--label", "herdr.space=" + space}
+// herdr.space と herdr.tab は、herdr がその端末を出す space とタブ。herdr の文書にも同じものを書く（showInHerdr）。
+func openShell(dir, space, tab string) (string, error) {
+	args := []string{"run", "--bg", "--keep", "--no-parent", "--cwd", dir, "--json", "--label", "herdr.space=" + space, "--label", "herdr.tab=" + tab}
 	out, err := hc(args...)
 	if err != nil {
 		return "", fmt.Errorf("hc run: %w", err)

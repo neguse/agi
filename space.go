@@ -24,7 +24,7 @@ type terminal struct {
 // spaceOf は、dir の会話を再開する herdr の space を、dir と同じ場所にある端末から選ぶ。
 // 同じ場所とは、同じ worktree のこと。git の外なら、同じディレクトリのこと。
 // 動いている端末があれば、その space を選ぶ。いくつもあれば、いちばん古い端末のものにする。
-// 動いている端末がなければ、最後に終わった端末の space を選ぶ。閉じた space の id でも、付ければ herdr がその id で作り直す。
+// 動いている端末がなければ、最後に終わった端末の space を選ぶ。閉じた space の id でも、showInHerdr がその id で作り直す。
 // 同じ場所に端末が一つもなければ、空を返す。
 func spaceOf(dir string, ts []terminal) string {
 	place, err := os.Stat(worktree(dir))
@@ -77,9 +77,9 @@ func worktree(dir string) string {
 	}
 }
 
-// newSpace は、herdr のまだ知らない space の id を作る。この id を付けた端末を、herdr は新しい space に出す。
-func newSpace() string {
+// newID は、herdr の文書のまだ知らない id を作る。prefix は、space なら sp、タブなら tb、タブの中の区画なら p。
+func newID(prefix string) string {
 	var b [16]byte
 	rand.Read(b[:])
-	return "sp" + hex.EncodeToString(b[:])
+	return prefix + hex.EncodeToString(b[:])
 }
