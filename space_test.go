@@ -71,8 +71,8 @@ func TestSpaceOf(t *testing.T) {
 	}
 }
 
-func TestNewSpace(t *testing.T) {
-	a, b := newSpace(), newSpace()
+func TestNewID(t *testing.T) {
+	a, b := newID("sp"), newID("sp")
 	if a == b || len(a) != len("sp")+32 {
 		t.Errorf("got %q and %q", a, b)
 	}
